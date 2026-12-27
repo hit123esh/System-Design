@@ -20,6 +20,7 @@ A beginner-to-interview learning notebook. Each topic is documented with explana
 - [02 — Vertical vs. horizontal scaling](02-scaling.md)
 - [03 — Load balancing](03-load-balancing.md)
 - [04 — Hashing, consistent hashing & virtual nodes](04-consistent-hashing.md)
+- [05 — Synchronous/asynchronous communication and message queues](05-message-queues.md)
 
 Additional concepts will be added one at a time.
 
@@ -31,6 +32,7 @@ For every concept, understand:
 3. A real-world design example.
 4. Advantages, limitations and trade-offs.
 5. When to choose it, and how to explain it in an interview.
+
 
 
 
