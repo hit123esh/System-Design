@@ -23,6 +23,7 @@ A beginner-to-interview learning notebook. Each topic is documented with explana
 - [05 — Synchronous/asynchronous communication and message queues](05-message-queues.md)
 - [06 — Publish/subscribe (Pub/Sub)](06-pub-sub.md)
 - [07 — Event-driven architecture](07-event-driven-architecture.md)
+- [08 — Caching & cache strategies](08-caching.md)
 
 Additional concepts will be added one at a time.
 
@@ -34,8 +35,3 @@ For every concept, understand:
 3. A real-world design example.
 4. Advantages, limitations and trade-offs.
 5. When to choose it, and how to explain it in an interview.
-
-
-
-
-
