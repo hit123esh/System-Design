@@ -1,7 +1,5 @@
 # System Design — Quick Revision
 
-Learn system design through **ShopEasy**, one imaginary e-commerce platform, from a single server to a distributed system.
-
 Each module has two parts: **1. Example** (simple explanation + visual diagram) and **2. Technical** (interview keywords, trade-offs and a concise takeaway).
 
 ```mermaid
@@ -29,5 +27,3 @@ flowchart LR
 | 11 | [Database replication](11-database-replication.md) |
 
 **Roadmap:** CDN → reliability and failure handling (retries, backoff, rate limiting, circuit breakers, observability) → distributed consistency, CAP, consensus, transactions → estimation and end-to-end interview problems.
-
-Detailed earlier versions are available in the Git commit history.
