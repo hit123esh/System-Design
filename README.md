@@ -1,6 +1,6 @@
 # System Design — Quick Revision
 
-Each module has two parts: **1. Example** (simple explanation + visual diagram) and **2. Technical** (interview keywords, trade-offs and a concise takeaway).
+Each module has two parts: **1. Example** (simple explanation + visual diagram) and **2. Technical** (keywords, trade-offs and a concise takeaway).
 
 ```mermaid
 flowchart LR
