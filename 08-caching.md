@@ -4,20 +4,40 @@
 
 Without caching, every request queries ShopEasy's database. With caching, the first miss loads a product; later hits reuse it.
 
+**Reading a product (cache-aside)**
+
 ```mermaid
-sequenceDiagram
-    participant A as App
-    participant C as Shared cache
-    participant D as Database
-    A->>C: Read product 123
-    alt Hit
-        C-->>A: Cached product
-    else Miss
-        A->>D: Fetch product
-        D-->>A: Price = 500
-        A->>C: Store with TTL
-    end
-    Note over A,D: When price changes, invalidate cached entry
+flowchart TD
+    A["Customer opens product #123"] --> B["App checks shared cache"]
+    B --> C{"Cached and fresh?"}
+    C -->|YES: Cache hit| D["Return cached price: ₹500"]
+    C -->|NO: Cache miss| E["App queries database"]
+    E --> F["Database returns price: ₹500"]
+    F --> G["App stores price in cache with TTL"]
+    G --> H["Return price: ₹500"]
+    classDef hit fill:#14532d,stroke:#4ade80,color:#ffffff
+    classDef miss fill:#78350f,stroke:#fbbf24,color:#ffffff
+    classDef decision fill:#1e3a8a,stroke:#93c5fd,color:#ffffff
+    class C decision
+    class D hit
+    class E,F,G,H miss
+```
+
+**Green = fast path (no database query). Amber = cache miss (one database query).**
+
+**When the price changes (cache invalidation)**
+
+```mermaid
+flowchart TD
+    A["Admin changes product price to ₹600"] --> B["Update database and commit"]
+    B --> C["Invalidate old ₹500 cache entry"]
+    C --> D["Next read misses and caches ₹600"]
+    classDef update fill:#1e3a8a,stroke:#93c5fd,color:#ffffff
+    classDef stale fill:#78350f,stroke:#fbbf24,color:#ffffff
+    classDef fresh fill:#14532d,stroke:#4ade80,color:#ffffff
+    class B update
+    class C stale
+    class D fresh
 ```
 
 If the price changes to ₹600 but an old entry still contains ₹500, customers see stale data. Invalidate the entry after the DB commit. Revalidate critical price and stock at checkout.
