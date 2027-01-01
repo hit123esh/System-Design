@@ -1,6 +1,6 @@
 # System Design — Quick Revision
 
-Each module has two parts: **1. Example** (simple explanation + visual diagram) and **2. Technical** (keywords, trade-offs and a concise takeaway).
+Each module has two parts: **1. Example** (simple explanation + visual diagram) and **2. Technical** (definition, types, key terminology, trade-offs and a concise takeaway).
 
 ```mermaid
 flowchart LR
@@ -27,4 +27,4 @@ flowchart LR
 | 11 | [Database replication](11-database-replication.md) |
 | 12 | [API design basics](12-api-design.md) |
 
-**Roadmap:** API design (rate limiting, versioning, security) → CDN → reliability and failure handling (retries, backoff, circuit breakers, observability) → distributed consistency, CAP, consensus, transactions → estimation and end-to-end interview problems.
+**Roadmap:** API design (rate limiting, versioning, security) → CDN → reliability and failure handling (retries, backoff, circuit breakers, observability) → distributed consistency, CAP, consensus, transactions → estimation and end-to-end design case studies.

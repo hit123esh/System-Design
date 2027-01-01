@@ -33,9 +33,9 @@ A customer places an order. The server creates it, but the response is lost. Ret
 
 ```mermaid
 flowchart TD
-    A["POST /orders<br/>Key: abc123"] --> B{"Key already used?"}
+    A["POST /orders<br/>Key: abc123"] --> B{"Key already used for this request?"}
     B -->|No| C["Create order<br/>Save key and result atomically"]
-    B -->|Yes| D["Return existing result"]
+    B -->|Yes| D["Return matching existing result"]
     C --> E["Customer receives order"]
     D --> E
     classDef decision fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
@@ -57,33 +57,54 @@ Products sorted newest first, page size = 3:
 
 Offset skips positions, which can shift when rows are inserted. Cursor continues after the last seen item.
 
-## 2. Technical — quick revision
+## 2. Technical — definitions, types & trade-offs
+
+**Definition:** An Application Programming Interface (API) is a contract defining how software components communicate, including available operations, request format, response format, authentication and errors. API design chooses this contract to be predictable, secure and efficient.
 
 ### API styles and communication mechanisms
-
-| Type | Key idea | ShopEasy use |
+| Type | How it works | Typical use / trade-off |
 | --- | --- | --- |
-| REST | Resource-based HTTP endpoints | Product/order APIs |
-| GraphQL | Client selects fields, including related data | Product detail screen |
-| gRPC | Typed RPC, typically Protobuf over HTTP/2 | Internal microservices |
-| SOAP | XML-based messaging protocol | Legacy integrations |
-| WebSocket | Persistent bidirectional connection | Live order tracking |
-| Webhook | Event-triggered HTTP callback | Payment confirmation |
+| REST (Representational State Transfer) | Resource-oriented architectural style; uniform, stateless requests, commonly HTTP with JSON | General web/mobile APIs; familiar semantics and HTTP caching; client may over/under-fetch. |
+| GraphQL | Typed schema lets client specify fields via a query; mutations handle changes; subscriptions can stream updates | Complex frontend data needs; fewer/leaner network requests but expensive nested resolution and query complexity require controls. |
+| RPC / gRPC | Remote Procedure Call exposes service methods; gRPC commonly uses Protocol Buffers and HTTP/2, supports streaming | Internal services; compact strongly typed contracts; browser/external integration may need adapters. |
+| SOAP (Simple Object Access Protocol) | XML-based message protocol with structured envelopes; commonly described via WSDL | Enterprise/legacy integrations; formal contracts, comparatively verbose messages. |
+| WebSocket | Persistent full-duplex connection; both parties send messages after handshake | Live updates/chat; long-lived connections require resource management and reconnect handling. |
+| SSE (Server-Sent Events) | Persistent HTTP response streaming text events from server to client | One-way live updates/streaming; client sends actions separately. |
+| Webhook | Service sends an HTTP callback when an event occurs | Payment completion; validate signatures, retry delivery, deduplicate event IDs. |
 
-**GraphQL:** reduces over-fetching and under-fetching; one client request may still trigger multiple backend calls. REST can also aggregate data. Limit GraphQL query complexity and avoid N+1 queries.
+### REST and HTTP terminology
+| Term | Definition |
+| --- | --- |
+| Resource / endpoint | Resource is an entity such as an order; endpoint is the URL + supported operation. |
+| Path / query parameter | Path identifies resource (/products/123); query specifies options (?limit=20). |
+| Header / body | Headers convey metadata, authentication and content type; body contains request/response payload. |
+| JSON / Protobuf | JSON is human-readable text serialization; Protocol Buffers is schema-based compact binary serialization. |
+| Stateless API | Each request carries required context; server need not rely on previous requests' local state. |
+| API contract / schema | Defines valid operations, payload fields, types, status codes, errors and compatibility (e.g. OpenAPI for HTTP APIs). |
+| Safe / idempotent methods | Safe methods intend no state changes (GET, HEAD, OPTIONS). Idempotent repeated requests have the same intended effect (GET, PUT, DELETE); POST/PATCH aren't inherently idempotent. |
+| Idempotency key | Client-generated key reused for retries of one intended operation; atomically reserve/store the key and result, scope to user and operation, reject mismatched payloads. |
+| Over-fetching / under-fetching | Receiving unused data / needing extra requests for missing data. GraphQL can reduce both; REST can also aggregate. |
+| N+1 problem | One API call may cause one parent query plus separate DB queries per record; batch, join or use data loaders. |
 
-### REST and HTTP
+| HTTP method | Intended operation |
+| --- | --- |
+| GET | Retrieve representation |
+| POST | Submit/create or process data |
+| PUT | Replace resource representation |
+| PATCH | Apply partial modification |
+| DELETE | Remove resource |
+| HEAD / OPTIONS | Response metadata without content / communication options |
 
-- GET reads; POST commonly creates; PUT replaces; PATCH partially updates; DELETE removes.
-- Status codes: **200** OK, **201** created, **400** bad request, **401** unauthenticated, **403** forbidden, **404** not found, **429** rate limited, **500** server error.
-- Idempotency means repeating the same operation has the same intended effect. GET, PUT and DELETE are idempotent by HTTP semantics; POST is not inherently idempotent.
-- For retried order/payment POSTs, use an `Idempotency-Key`, scope it to the authenticated user and operation, enforce an atomic unique constraint, and reject mismatched request payloads with the same key.
+**Status codes:** 1xx informational; 2xx success (200 OK, 201 created, 202 accepted for processing, 204 no content); 3xx redirect/cache validation (304 not modified); 4xx client errors (400 bad request, 401 unauthenticated, 403 forbidden, 404 not found, 409 conflict, 429 too many requests); 5xx server errors (500 internal error, 502 bad gateway, 503 unavailable, 504 gateway timeout).
 
-### Pagination trade-offs
+### Pagination
+| Type | Example / trade-off |
+| --- | --- |
+| Offset | GET /products?limit=20&offset=40. Supports jumping pages but large offsets may scan/skip many rows; concurrent inserts/deletes can shift positions. |
+| Cursor (keyset) | GET /products?limit=20&after=1040. Seek from stable unique order (ID or timestamp + ID) using index. Good for infinite scrolling; not necessarily a real-time or consistent snapshot. |
 
-- **Offset:** `GET /products?limit=20&offset=40` — simple and allows jumping to page numbers; large offsets may be slow and changing data can cause duplicates or skipped rows.
-- **Cursor:** `GET /products?limit=20&after=1040` — seek from a stable, unique sort key (e.g., ID or timestamp + ID) using an appropriate index. Good for infinite scrolling; not a guarantee of a real-time or snapshot-consistent list.
+**Rate limiting (introduction):** Limit number of requests per user/key over time to protect service capacity; excess requests may receive 429 and Retry-After. Distributed enforcement needs a coordinated/shared counter or token allocation, not independent full quotas per server.
 
-**Rate limiting (intro):** cap API requests per user/key; return HTTP 429 when exceeded. A shared counter is needed when enforcing a global limit across multiple instances. Next: rate-limiting algorithms, API versioning, authentication and authorization.
+**Next:** rate-limiting algorithms, API versioning, authentication, authorization and API gateway design.
 
-> Takeaway: Design resource-oriented, predictable APIs; choose the right communication mechanism, protect retries against duplicate side effects, and paginate large responses.
+**Takeaway:** Design resources and stable contracts, select appropriate API style, handle retries safely and paginate data to control cost.
