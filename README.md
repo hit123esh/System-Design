@@ -26,7 +26,8 @@ flowchart LR
 | 08 | [Caching and cache strategies](08-caching.md) |
 | 09 | [Database sharding](09-sharding.md) |
 | 10 | [Database indexing and query optimization](10-database-indexing.md) |
+| 11 | [Database replication](11-database-replication.md) |
 
-**Roadmap:** Database replication → CDN → reliability and failure handling (retries, backoff, rate limiting, circuit breakers, observability) → distributed consistency, CAP, consensus, transactions → estimation and end-to-end interview problems.
+**Roadmap:** CDN → reliability and failure handling (retries, backoff, rate limiting, circuit breakers, observability) → distributed consistency, CAP, consensus, transactions → estimation and end-to-end interview problems.
 
 Detailed earlier versions are available in the Git commit history.
