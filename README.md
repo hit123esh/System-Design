@@ -25,5 +25,6 @@ flowchart LR
 | 09 | [Database sharding](09-sharding.md) |
 | 10 | [Database indexing and query optimization](10-database-indexing.md) |
 | 11 | [Database replication](11-database-replication.md) |
+| 12 | [API design basics](12-api-design.md) |
 
-**Roadmap:** CDN → reliability and failure handling (retries, backoff, rate limiting, circuit breakers, observability) → distributed consistency, CAP, consensus, transactions → estimation and end-to-end interview problems.
+**Roadmap:** API design (rate limiting, versioning, security) → CDN → reliability and failure handling (retries, backoff, circuit breakers, observability) → distributed consistency, CAP, consensus, transactions → estimation and end-to-end interview problems.
